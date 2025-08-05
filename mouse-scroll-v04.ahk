@@ -36,33 +36,49 @@ loop
 	sleep %T%
 
 	if (running) {
-		; mousegetpos, mx						; get current mouse position 
-		mousegetpos, mx, my						; get current mouse position 
-		if (horiz = 0) {
-			dy := k * (my - myLast)						; relative mouse movement vertical
-			myLast := my									; save position
-		} else {
-			dy := k * (mx - mxLast)						; relative mouse movement horizontal
-			mxLast := mx									; save position
-		}
+		mousegetpos, mx, my
+
+		; --- Vertical scrolling ---
+		dy := k * (my - myLast)
 		dyTotal := dyTotal + dy
-		scrolls := dyTotal // S
-		dyTotal := dyTotal - scrolls * S					; calculate remainder after division
-		direction := (scrolls >= 0) ^ swap				; get direction
-		scrollsN := abs(scrolls)
-		scrollsTotal := scrollsTotal + scrollsN
-		n := min(scrollsN, scrollsLimit)
-		; tooltip,  %scrolls% -- %dy%
-		if (direction = 1) 
-			send, {wheeldown %n%} 
-		if (direction = 0) 
-			send, {wheelup %n%} 
+		scrollsY := dyTotal // S
+		dyTotal := dyTotal - scrollsY * S
+		directionY := (scrollsY >= 0) ^ swap
+		scrollsNY := abs(scrollsY)
+		scrollsTotal := scrollsTotal + scrollsNY
+		nY := min(scrollsNY, scrollsLimit)
+		if (nY > 0) {
+			if (directionY = 1)
+				send, {wheeldown %nY%}
+			else
+				send, {wheelup %nY%}
+		}
+
+		; --- Horizontal scrolling ---
+		dx := k * (mx - mxLast)
+		dxTotal := dxTotal + dx
+		scrollsX := dxTotal // S
+		dxTotal := dxTotal - scrollsX * S
+		directionX := (scrollsX >= 0) ^ swap
+		scrollsNX := abs(scrollsX)
+		scrollsTotal := scrollsTotal + scrollsNX
+		nX := min(scrollsNX, scrollsLimit)
+		if (nX > 0) {
+			if (directionX = 1)
+				send, {wheelright %nX%}
+			else
+				send, {wheelleft %nX%}
+	}
+
+		mxLast := mx
+		myLast := my
 	}
 }
 
 rbutton::
 	running := 1
 	dyTotal := 0
+	dxTotal := 0
 	mousegetpos, mxLast, myLast
 return
 
